@@ -34,9 +34,17 @@ jobs:
       - name: Setup Capacitor Android
         run: |
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.json ]; then
-            npx cap init "Free Fire" "com.hahatg222.freefire" --web-dir=dist
+          WEB_DIR="dist"
+          if [ ! -d "dist" ] && [ -d "build" ]; then
+            WEB_DIR="build"
           fi
+          cat << EOF > capacitor.config.json
+          {
+            "appId": "com.hahatg222.freefire",
+            "appName": "Free Fire",
+            "webDir": "${WEB_DIR}"
+          }
+          EOF
           if [ ! -d android ]; then
             npx cap add android
           fi
