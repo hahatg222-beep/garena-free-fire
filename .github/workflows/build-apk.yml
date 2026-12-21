@@ -21,6 +21,7 @@ jobs:
           node-version: '20'
 
       - name: Setup Java 17
+        id: java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -67,9 +68,19 @@ jobs:
       - name: Build debug APK
         run: |
           yes | sdkmanager --licenses || true
+          python3 -c '
+          import re
+          from pathlib import Path
+          for rel in ["android/app/build.gradle", "android/variables.gradle"]:
+              p = Path(rel)
+              if p.exists():
+                  text = p.read_text(encoding="utf-8")
+                  text = re.sub(r"JavaVersion\.VERSION_\d+", "JavaVersion.VERSION_17", text)
+                  p.write_text(text, encoding="utf-8")
+          '
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.home="${{ steps.java.outputs.path }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
